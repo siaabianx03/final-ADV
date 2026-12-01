@@ -17,7 +17,7 @@ html {
     }
 }
 
-/* Color Theme - dark glass with a warm ember glow */
+/* Color Theme - dark with a warm ember glow */
 :root {
     --bg: #08080a;
     --white: #f5f5f6;
@@ -53,6 +53,21 @@ body::before {
         radial-gradient(45% 40% at 100% 0%, rgba(190, 45, 25, 0.45), transparent 70%),
         radial-gradient(40% 30% at 55% 0%, rgba(110, 45, 20, 0.3), transparent 75%),
         var(--bg);
+}
+
+/* Grid lines in the background, fading out toward the bottom */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(var(--line-soft) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 75%);
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 75%);
+    pointer-events: none;
 }
 
 input,
@@ -181,7 +196,7 @@ section h2 {
     color: var(--gray);
 }
 
-/* Inline code chips, like the reference */
+/* Inline code chips */
 code {
     font-family: var(--mono);
     font-size: 0.85em;
@@ -282,7 +297,7 @@ code {
     object-position: center top;
 }
 
-/* Glass surfaces shared by every card */
+/* Solid cards */
 .resume-box {
     background-color: #161618;
     border: 1px solid var(--line);
@@ -299,6 +314,31 @@ code {
     font-size: 1.05rem;
     margin-bottom: 1rem;
     color: var(--gray);
+}
+
+/* About photos */
+.about-photos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    max-width: 800px;
+    margin: 0 auto 2.5rem;
+}
+
+.about-photo {
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background-color: #161618;
+    overflow: hidden;
+}
+
+.about-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
 }
 
 .about-facts {
@@ -666,6 +706,7 @@ html[data-theme="light"] {
 }
 
 [data-theme="light"] .circle-frame,
+[data-theme="light"] .about-photo,
 [data-theme="light"] .resume-box,
 [data-theme="light"] .project-card,
 [data-theme="light"] .contact-form input,
@@ -718,5 +759,9 @@ html[data-theme="light"] {
 
     .logo {
         align-items: center;
+    }
+
+    .about-photos {
+        gap: 0.5rem;
     }
 }

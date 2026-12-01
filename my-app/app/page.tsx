@@ -17,6 +17,12 @@ const navLinks = [
   { href: "#contact", label: "Contact" },
 ];
 
+const aboutPhotos = [
+  { src: "/sopia.jpg", alt: "Sopia Pics 1" },
+  { src: "/hopia.jpg", alt: "Sopia Pics 2" },
+  { src: "/piyaya.jpg", alt: "Sopia Pics 3" },
+];
+
 const facts = [
   { title: "Location", text: "Davao City, Philippines" },
   { title: "Studying", text: "BS Information Technology" },
@@ -202,6 +208,15 @@ export default function Home() {
       <section id="about" className="about-section">
         <h2>About Me</h2>
         <div className="about-content">
+          <div className="about-photos">
+            {aboutPhotos.map((photo) => (
+              <div className="about-photo" key={photo.src}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.src} alt={photo.alt} />
+              </div>
+            ))}
+          </div>
+
           <p>
             Hi! I&apos;m Sophia Bianca Licayan, a student and aspiring BSIT
             graduate at Holy Cross of Davao College. I love gaming and learning
