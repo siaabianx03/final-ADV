@@ -3,17 +3,14 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
+// Your info
 const GITHUB_URL = "https://github.com/siaabianx03";
 const EMAIL = "sophiabianca.licayan@hcdc.edu.ph";
 const MAX_MESSAGE = 500;
 
 type Theme = "dark" | "light";
 
-type ProjectImage = {
-  src: string;
-  alt: string;
-  caption: string;
-};
+type ProjectImage = { src: string; alt: string; caption: string };
 
 type Project = {
   title: string;
@@ -22,11 +19,12 @@ type Project = {
   features: string[];
   tags: string[];
   url: string;
-  linkLabel?: string;
+  linkLabel?: string; // optional button text
   images?: ProjectImage[];
   note?: string;
 };
 
+// Menu links (href must match a section id below)
 const navLinks = [
   { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
@@ -36,12 +34,14 @@ const navLinks = [
   { href: "#contact", label: "Contact" },
 ];
 
+// About photos (files are in the public folder)
 const aboutPhotos = [
   { src: "/sopia.jpg", alt: "Sopia Pics 1" },
   { src: "/hopia.jpg", alt: "Sopia Pics 2" },
   { src: "/piyaya.jpg", alt: "Sopia Pics 3" },
 ];
 
+// Small boxes under the About text
 const facts = [
   { title: "Location", text: "Davao City, Philippines" },
   { title: "Studying", text: "BS Information Technology" },
@@ -49,11 +49,11 @@ const facts = [
   { title: "Status", text: "Open to internships" },
 ];
 
+// Service cards
 const services = [
   {
     title: "UI & Web Design",
-    description:
-      "Layouts and interfaces that are easy to read and easy to use.",
+    description: "Layouts and interfaces that are easy to read and easy to use.",
   },
   {
     title: "Figma Design",
@@ -82,6 +82,7 @@ const softSkills = [
 
 const languages = ["English", "Filipino"];
 
+// Projects: copy one { ... } block to add a new project
 const projects: Project[] = [
   {
     title: "GrandRise Estates",
@@ -150,6 +151,7 @@ const projects: Project[] = [
 ];
 
 export default function Home() {
+  // Values that change while the page is open
   const [theme, setTheme] = useState<Theme>("dark");
   const [status, setStatus] = useState<{
     type: "error" | "success";
@@ -160,7 +162,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  // Theme
+  // Load the saved theme (or the device's theme)
   useEffect(() => {
     const saved = localStorage.getItem("theme") as Theme | null;
     const initial: Theme =
@@ -172,7 +174,7 @@ export default function Home() {
     document.documentElement.dataset.theme = initial;
   }, []);
 
-  // Scroll reveal: adds "is-visible" to .reveal elements as they enter the screen
+  // Fade in sections when they scroll into view
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>(".reveal");
 
@@ -198,7 +200,7 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  // Escape key closes the mobile menu and the project lightbox
+  // Escape key closes the menu and the project popup
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -210,7 +212,7 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Lock page scroll while the lightbox is open
+  // No page scrolling while the popup is open
   useEffect(() => {
     document.body.style.overflow = activeProject ? "hidden" : "";
     return () => {
@@ -218,6 +220,7 @@ export default function Home() {
     };
   }, [activeProject]);
 
+  // Switch dark/light and remember it
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -225,6 +228,7 @@ export default function Home() {
     localStorage.setItem("theme", next);
   };
 
+  // Copy email to clipboard
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL);
@@ -238,6 +242,7 @@ export default function Home() {
     }
   };
 
+  // Contact form: check the inputs, then open the visitor's email app
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -247,7 +252,7 @@ export default function Home() {
     const email = String(data.get("email") ?? "").trim();
     const message = String(data.get("message") ?? "").trim();
 
-    // Validation
+    // PH mobile format: 09xxxxxxxxx or +639xxxxxxxxx
     const cleanMobile = mobile.replace(/[\s-]/g, "");
     if (name.length < 2) {
       setStatus({ type: "error", text: "Please enter your full name." });
@@ -268,6 +273,7 @@ export default function Home() {
       return;
     }
 
+    // The message arrives in your inbox through a mailto link
     const subject = encodeURIComponent(`Portfolio message from ${name}`);
     const body = encodeURIComponent(
       `${message}\n\n---\nName: ${name}\nMobile: ${mobile}\nEmail: ${email}`
@@ -284,7 +290,7 @@ export default function Home() {
 
   return (
     <>
-      {/* Navigation Bar */}
+      {/* Navigation bar */}
       <nav className="navbar">
         <a href="#home" className="logo" onClick={() => setMenuOpen(false)}>
           <strong>Sophia</strong>
@@ -310,6 +316,7 @@ export default function Home() {
           >
             {theme === "dark" ? "☀ Light" : "🌙 Dark"}
           </button>
+          {/* Hamburger button (phones only) */}
           <button
             type="button"
             className={`menu-btn${menuOpen ? " open" : ""}`}
@@ -325,7 +332,7 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero */}
       <section id="home" className="home-section">
         <div className="hero-content">
           <p>Hello, I&apos;m</p>
@@ -348,6 +355,8 @@ export default function Home() {
             </a>
           </div>
         </div>
+
+        {/* Profile photo: replace public/sbl.jpg to change it */}
         <div className="hero-image">
           <span className="badge">Open to internships</span>
           <div className="circle-frame">
@@ -356,7 +365,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* About Section */}
+      {/* About (class "reveal" = fades in on scroll) */}
       <section id="about" className="about-section">
         <h2 className="reveal">About Me</h2>
         <div className="about-content">
@@ -391,7 +400,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Services Section */}
+      {/* Services */}
       <section id="services" className="services-section">
         <h2 className="reveal">Services</h2>
         <p className="subtitle reveal">
@@ -408,7 +417,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Resume Section */}
+      {/* Resume */}
       <section id="resume" className="resume-section">
         <h2 className="reveal">My Resume</h2>
         <p className="subtitle reveal">
@@ -483,6 +492,7 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Put your file at public/resume.pdf */}
           <div className="resume-download reveal">
             <a href="/resume.pdf" className="btn primary-btn" download>
               Download Resume (PDF)
@@ -491,7 +501,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Projects Section */}
+      {/* Projects (cards are made from the projects list at the top) */}
       <section id="projects" className="projects-section">
         <h2 className="reveal">My Projects</h2>
         <p className="subtitle reveal">
@@ -537,7 +547,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Contact Section */}
+      {/* Contact */}
       <section id="contact" className="contact-section">
         <div className="contact-container">
           <div className="contact-info reveal">
@@ -562,6 +572,7 @@ export default function Home() {
             <h2>Get in Touch</h2>
             <form onSubmit={handleSubmit} noValidate>
               <input type="text" name="name" placeholder="Full Name" required />
+              {/* Only numbers, +, space and - are allowed */}
               <input
                 type="tel"
                 name="mobile"
@@ -608,7 +619,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Project lightbox */}
+      {/* Project popup (opens when "View full" is clicked) */}
       {activeProject && (
         <div
           className="lightbox"
