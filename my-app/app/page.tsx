@@ -83,7 +83,7 @@ const softSkills = [
 const languages = ["English", "Filipino"];
 
 // Projects: copy one { ... } block to add a new project
-// "url" is where the card opens when clicked (GitHub or Figma)
+// "url" is where the card link opens (GitHub or Figma)
 const projects: Project[] = [
   {
     title: "GrandRise Estates",
@@ -161,7 +161,6 @@ export default function Home() {
   const [msgLength, setMsgLength] = useState(0);
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
 
   // Load the saved theme (or the device's theme)
   useEffect(() => {
@@ -201,25 +200,16 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  // Escape key closes the menu and the project popup
+  // Escape key closes the menu
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
-        setActiveProject(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  // No page scrolling while the popup is open
-  useEffect(() => {
-    document.body.style.overflow = activeProject ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [activeProject]);
 
   // Switch dark/light and remember it
   const toggleTheme = () => {
@@ -441,9 +431,9 @@ export default function Home() {
             <div className="resume-box reveal">
               <h3>Education</h3>
               <div className="resume-item">
-                <h4>BS in Information Technology</h4>
-                <p>Holy Cross of Davao College</p>
-                <p className="meta">2025 - Present</p>
+                <h4>BS in Information Technology (BSIT)</h4>
+                <p>Holy Cross of Davao College (HCDC)</p>
+                <p className="meta">2025 - Present | Second Year</p>
                 <ul>
                   <li>
                     Coursework in programming, web development, and information
@@ -455,41 +445,67 @@ export default function Home() {
                   </li>
                 </ul>
               </div>
-            </div>
 
-            <div className="resume-box reveal">
-              <h3>Experience</h3>
               <div className="resume-item">
-                <h4>Personal &amp; Academic Web Projects</h4>
-                <p>Self-directed | Student</p>
-                <p className="meta">2025 - Present</p>
-                <ul>
-                  <li>
-                    Designed and coded responsive websites with HTML, CSS, and
-                    JavaScript
-                  </li>
-                  <li>Created UI mockups and designs in Figma</li>
-                  <li>Published code on GitHub and practiced version control</li>
-                  <li>Built this portfolio from scratch</li>
-                </ul>
+                <h4>Senior High School</h4>
+                <p>Assumption College of Davao</p>
+                <p className="meta">2023 - 2025 | Grades 11 - 12</p>
+              </div>
+
+              <div className="resume-item">
+                <h4>Junior High School</h4>
+                <p>Holy Cross of Agdao</p>
+                <p className="meta">2019 - 2023 | Grades 7 - 10</p>
+              </div>
+
+              <div className="resume-item">
+                <h4>Elementary</h4>
+                <p>Kapitan Tomas Monteverde Elementary School</p>
+                <p className="meta">2013 - 2019 | Grades 1 - 6</p>
               </div>
             </div>
-          </div>
 
-          <div className="resume-box resume-summary reveal">
-            <h3>Soft Skills &amp; Languages</h3>
-            <p className="label">Soft Skills</p>
-            <div className="tags">
-              {softSkills.map((s) => (
-                <span key={s}>{s}</span>
-              ))}
-            </div>
+            {/* Right column: Experience on top, skills below */}
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+            >
+              <div className="resume-box reveal">
+                <h3>Experience</h3>
+                <div className="resume-item">
+                  <h4>Personal &amp; Academic Web Projects</h4>
+                  <p>Self-directed | Student</p>
+                  <p className="meta">2025 - Present</p>
+                  <ul>
+                    <li>
+                      Designed and coded responsive websites with HTML, CSS, and
+                      JavaScript
+                    </li>
+                    <li>Created UI mockups and designs in Figma</li>
+                    <li>
+                      Published code on GitHub and practiced version control
+                    </li>
+                    <li>Built this portfolio from scratch</li>
+                  </ul>
+                </div>
+              </div>
 
-            <p className="label">Languages</p>
-            <div className="tags">
-              {languages.map((l) => (
-                <span key={l}>{l}</span>
-              ))}
+              {/* flex: 1 makes this box fill the leftover space */}
+              <div className="resume-box reveal" style={{ flex: 1 }}>
+                <h3>Soft Skills &amp; Languages</h3>
+                <p className="label">Soft Skills</p>
+                <div className="tags">
+                  {softSkills.map((s) => (
+                    <span key={s}>{s}</span>
+                  ))}
+                </div>
+
+                <p className="label">Languages</p>
+                <div className="tags">
+                  {languages.map((l) => (
+                    <span key={l}>{l}</span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -506,8 +522,8 @@ export default function Home() {
       <section id="projects" className="projects-section">
         <h2 className="reveal">My Projects</h2>
         <p className="subtitle reveal">
-          Here are {projects.length} of my recent works - click a card to open
-          it on GitHub or Figma, or tap &quot;View full&quot; for a preview
+          Here are {projects.length} of my recent works - click a link to open
+          it on GitHub or Figma
         </p>
 
         <div className="projects-grid">
@@ -519,14 +535,6 @@ export default function Home() {
                   {cover && (
                     <img src={cover.src} alt={cover.alt} loading="lazy" />
                   )}
-                  <button
-                    type="button"
-                    className="view-full"
-                    onClick={() => setActiveProject(project)}
-                    aria-label={`View ${project.title} in full`}
-                  >
-                    View full
-                  </button>
                 </div>
 
                 <div className="project-body">
@@ -537,7 +545,6 @@ export default function Home() {
                   <h3>{project.title}</h3>
                   <p className="project-desc">{project.description}</p>
 
-                  {/* Clicking anywhere on the card opens this link (GitHub or Figma) */}
                   <a
                     href={project.url}
                     target="_blank"
@@ -630,61 +637,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* Project popup (opens when "View full" is clicked) */}
-      {activeProject && (
-        <div
-          className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeProject.title}
-          onClick={() => setActiveProject(null)}
-        >
-          <div
-            className="lightbox-dialog"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="lightbox-close"
-              onClick={() => setActiveProject(null)}
-              aria-label="Close preview"
-              autoFocus
-            >
-              &times;
-            </button>
-
-            <div className="lightbox-media">
-              {activeProject.images?.map((img) => (
-                <figure key={img.src}>
-                  <img src={img.src} alt={img.alt} />
-                  <figcaption>{img.caption}</figcaption>
-                </figure>
-              ))}
-            </div>
-
-            <div className="lightbox-info">
-              <h3>{activeProject.title}</h3>
-              <ul>
-                {activeProject.features.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-              {activeProject.note && (
-                <p className="project-note">{activeProject.note}</p>
-              )}
-              <a
-                href={activeProject.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="project-link"
-              >
-                {activeProject.linkLabel ?? "View on GitHub"} &rarr;
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

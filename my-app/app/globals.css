@@ -493,6 +493,12 @@ code { /* inline code snippets */
   font-size: 1.1rem; /* medium size */
 }
 
+.resume-item + .resume-item { /* every school after the first */
+  margin-top: 1.4rem; /* space between schools */
+  padding-top: 1.4rem; /* space above the divider text */
+  border-top: 1px solid var(--line); /* divider line between schools */
+}
+
 .resume-item .meta { /* date or company line */
   font-size: 0.9rem; /* small text */
   color: var(--accent); /* orange text */
@@ -581,28 +587,6 @@ code { /* inline code snippets */
   transform: scale(1.05); /* zooms the image slightly */
 }
 
-/* "View full" button on the picture */
-.view-full { /* the button on the image */
-  position: absolute; /* places it on top of the image */
-  right: 0.75rem; /* distance from the right edge */
-  bottom: 0.75rem; /* distance from the bottom edge */
-  padding: 0.35rem 0.9rem; /* inner spacing */
-  font-size: 0.78rem; /* small text */
-  font-weight: 500; /* medium weight */
-  color: #141416; /* dark text */
-  background-color: rgba(255, 255, 255, 0.92); /* nearly solid white */
-  border: none; /* no border */
-  border-radius: 999px; /* pill shape */
-  cursor: pointer; /* hand cursor */
-  backdrop-filter: blur(6px); /* blurs what is behind it */
-  transition: transform 0.2s ease, background-color 0.2s ease; /* smooth hover animation */
-}
-
-.view-full:hover { /* hovering the button */
-  transform: translateY(-2px); /* lifts the button slightly */
-  background-color: #fff; /* pure white */
-}
-
 .project-body { /* text area of the card */
   display: flex; /* uses flexbox */
   flex-direction: column; /* stacks text vertically */
@@ -643,7 +627,7 @@ code { /* inline code snippets */
   margin-bottom: 1rem; /* space below */
 }
 
-.project-link { /* link to the project */
+.project-link { /* link to the project (no underline line) */
   display: inline-block; /* allows padding */
   align-self: flex-start; /* keeps the link only as wide as its text */
   color: var(--white); /* bright text */
@@ -655,111 +639,6 @@ code { /* inline code snippets */
 
 .project-link:hover { /* hovering the link */
   color: var(--accent); /* text turns orange */
-}
-
-/* Project popup */
-.lightbox { /* full-screen popup background */
-  position: fixed; /* covers the screen */
-  inset: 0; /* stretches to all edges */
-  z-index: 50; /* above everything else */
-  display: flex; /* uses flexbox */
-  align-items: center; /* centers vertically */
-  justify-content: center; /* centers horizontally */
-  padding: 1.5rem; /* space around the dialog */
-  background-color: rgba(0, 0, 0, 0.7); /* dark transparent overlay */
-  backdrop-filter: blur(6px); /* blurs the page behind */
-  animation: lb-fade 0.25s ease; /* fades in when opened */
-}
-
-.lightbox-dialog { /* the popup box */
-  position: relative; /* allows the close button to be positioned inside */
-  width: 100%; /* fills available width */
-  max-width: 760px; /* limits the width */
-  max-height: 90vh; /* limits the height */
-  overflow-y: auto; /* scrolls if content is too tall */
-  text-align: left; /* left-aligns text */
-  background-color: var(--card-bg); /* box background */
-  border: 1px solid var(--line); /* thin border */
-  border-radius: var(--radius); /* rounded corners */
-  animation: lb-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); /* pops in when opened */
-}
-
-.lightbox-close { /* the X button */
-  position: absolute; /* places it in the corner */
-  top: 0.7rem; /* distance from the top */
-  right: 0.7rem; /* distance from the right */
-  z-index: 1; /* stays above the image */
-  width: 36px; /* button width */
-  height: 36px; /* button height */
-  font-size: 1.4rem; /* size of the X */
-  line-height: 1; /* centers the X vertically */
-  color: #f5f5f6; /* light text */
-  background-color: rgba(0, 0, 0, 0.55); /* dark transparent background */
-  border: 1px solid var(--line); /* thin border */
-  border-radius: 50%; /* makes it a circle */
-  cursor: pointer; /* hand cursor */
-  transition: border-color 0.2s, transform 0.2s; /* smooth hover animation */
-}
-
-.lightbox-close:hover { /* hovering the X button */
-  border-color: var(--accent); /* orange border */
-  transform: rotate(90deg); /* spins the X a quarter turn */
-}
-
-.lightbox-media figure { /* figure wrapper around the image */
-  margin: 0; /* removes default browser margin */
-}
-
-.lightbox-media img { /* the popup image */
-  display: block; /* removes the gap under images */
-  width: 100%; /* fills the dialog width */
-  height: auto; /* keeps the aspect ratio */
-}
-
-.lightbox-media figcaption { /* the image caption */
-  padding: 0.6rem 1.2rem; /* inner spacing */
-  font-size: 0.85rem; /* small text */
-  color: var(--gray); /* soft color */
-  border-bottom: 1px solid var(--line-soft); /* faint line below */
-}
-
-.lightbox-info { /* text area in the popup */
-  padding: 1.4rem 1.5rem 1.6rem; /* inner spacing */
-}
-
-.lightbox-info h3 { /* popup title */
-  font-size: 1.3rem; /* larger text */
-  margin-bottom: 0.9rem; /* space below */
-}
-
-.lightbox-info ul { /* highlights list */
-  list-style: none; /* removes bullet points */
-  margin-bottom: 1rem; /* space below */
-  background-color: var(--accent-soft); /* soft orange background */
-  border: 1px solid rgba(255, 122, 61, 0.25); /* soft orange border */
-  border-radius: 14px; /* rounded corners */
-  padding: 0.4rem 1rem; /* inner spacing */
-}
-
-.lightbox-info li { /* each highlight */
-  color: var(--white); /* bright text */
-  font-size: 0.9rem; /* small text */
-  padding: 0.45rem 0; /* top/bottom spacing */
-  border-top: 1px solid var(--line-soft); /* faint divider line */
-}
-
-.lightbox-info li:first-child { /* the first highlight */
-  border-top: none; /* no divider above the first one */
-}
-
-@keyframes lb-fade { /* fade animation for the overlay */
-  from { opacity: 0; } /* starts invisible */
-  to { opacity: 1; } /* ends fully visible */
-}
-
-@keyframes lb-pop { /* pop-in animation for the dialog */
-  from { opacity: 0; transform: translateY(12px) scale(0.97); } /* starts faded, lower and slightly small */
-  to { opacity: 1; transform: none; } /* ends visible at normal size and position */
 }
 
 /* Contact */
@@ -975,10 +854,6 @@ html[data-theme="light"] { /* root element when light mode is on */
   background-color: #eeedea; /* light gray background */
 }
 
-[data-theme="light"] .lightbox { /* popup overlay in light mode */
-  background-color: rgba(20, 20, 22, 0.55); /* lighter dark overlay */
-}
-
 [data-theme="light"] .form-status.error { /* error text in light mode */
   color: #c92a2a; /* darker red for contrast */
 }
@@ -1060,10 +935,6 @@ html[data-theme="light"] { /* root element when light mode is on */
   .projects-grid { /* projects on small phones */
     grid-template-columns: 1fr; /* single column */
   }
-
-  .lightbox { /* popup on small phones */
-    padding: 0.75rem; /* less space around the dialog */
-  }
 }
 
 @media (max-width: 480px) { /* applies on screens 480px wide or smaller */
@@ -1101,14 +972,7 @@ html[data-theme="light"] { /* root element when light mode is on */
 
   .menu-btn .bar, /* hamburger bars */
   .about-photo img, /* about photos */
-  .project-thumb img, /* project images */
-  .view-full, /* view full button */
-  .lightbox-close { /* popup close button */
+  .project-thumb img { /* project images */
     transition: none; /* no transitions */
-  }
-
-  .lightbox, /* popup overlay */
-  .lightbox-dialog { /* popup box */
-    animation: none; /* no popup animation */
   }
 }
