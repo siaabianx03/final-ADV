@@ -234,21 +234,6 @@ section h2 {
     transform: translateY(-4px);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .js-reveal .reveal,
-    .js-reveal .reveal.is-visible {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
-
-    .service-card:hover,
-    .project-card:hover,
-    .fact:hover {
-        transform: none;
-    }
-}
-
 /* Home / Hero Section */
 .home-section {
     display: flex;
@@ -580,122 +565,101 @@ code {
 /* Projects Section */
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 1.5rem;
-    max-width: 1000px;
+    max-width: 1100px;
     margin: 0 auto;
-    align-items: start;
+    align-items: stretch;
 }
 
 .project-card {
-    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-align: left;
+}
+
+/* Thumbnail with the "View full" pill */
+.project-thumb {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background-color: #0d0d0f;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.project-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.project-card:hover .project-thumb img {
+    transform: scale(1.05);
+}
+
+.view-full {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #141416;
+    background-color: rgba(255, 255, 255, 0.92);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.view-full:hover {
+    transform: translateY(-2px);
+    background-color: #fff;
+}
+
+/* Card text */
+.project-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.2rem 1.3rem 1.4rem;
+}
+
+.project-card .project-kicker {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
 }
 
 .project-card h3 {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 600;
-    margin-bottom: 1rem;
+    margin-bottom: 0.5rem;
 }
 
-.project-card p {
+.project-card .project-desc {
     color: var(--gray);
-    margin-bottom: 1rem;
-}
-
-/* Interactive preview: button + expanding panel */
-.preview-btn {
-    padding: 0.4rem 1.1rem;
-    margin-bottom: 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background-color: transparent;
-    color: var(--white);
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: border-color 0.2s, color 0.2s;
-}
-
-.preview-btn:hover,
-.project-card.is-open .preview-btn {
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
-.preview-panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.3s ease;
-}
-
-.preview-panel.open {
-    grid-template-rows: 1fr;
-}
-
-.preview-inner {
-    overflow: hidden;
-    min-height: 0;
-}
-
-.preview-inner > .label {
-    margin: 0 0 0.6rem;
-    padding-top: 0.2rem;
-    color: var(--muted);
-    font-size: 0.8rem;
-}
-
-.preview-inner ul {
-    list-style: none;
-    margin-bottom: 1rem;
-    text-align: left;
-    background-color: var(--accent-soft);
-    border: 1px solid rgba(255, 122, 61, 0.25);
-    border-radius: 14px;
-    padding: 0.4rem 1rem;
-}
-
-.preview-inner li {
-    color: var(--white);
     font-size: 0.9rem;
-    padding: 0.45rem 0;
-    border-top: 1px solid var(--line-soft);
-}
-
-.preview-inner li:first-child {
-    border-top: none;
-}
-
-/* Project pictures + comments (captions) */
-.project-gallery {
-    display: grid;
-    gap: 1rem;
     margin-bottom: 1rem;
 }
 
-.project-gallery figure {
-    margin: 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
-    background-color: var(--card-bg);
+.project-body .tags {
+    justify-content: flex-start;
+    margin-top: auto;
+    margin-bottom: 0;
 }
 
-.project-gallery img {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.project-gallery figcaption {
-    padding: 0.6rem 0.8rem;
-    font-size: 0.85rem;
-    color: var(--gray);
-    text-align: left;
-    border-top: 1px solid var(--line-soft);
-}
-
-.project-card .project-note {
+.project-note {
     font-size: 0.9rem;
     font-style: italic;
+    color: var(--gray);
     margin-bottom: 1rem;
 }
 
@@ -711,6 +675,111 @@ code {
 
 .project-link:hover {
     color: var(--accent);
+}
+
+/* Project lightbox */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+    animation: lb-fade 0.25s ease;
+}
+
+.lightbox-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    text-align: left;
+    background-color: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    animation: lb-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: #f5f5f6;
+    background-color: rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.lightbox-close:hover {
+    border-color: var(--accent);
+    transform: rotate(90deg);
+}
+
+.lightbox-media figure {
+    margin: 0;
+}
+
+.lightbox-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.lightbox-media figcaption {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.85rem;
+    color: var(--gray);
+    border-bottom: 1px solid var(--line-soft);
+}
+
+.lightbox-info {
+    padding: 1.4rem 1.5rem 1.6rem;
+}
+
+.lightbox-info h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.9rem;
+}
+
+.lightbox-info ul {
+    list-style: none;
+    margin-bottom: 1rem;
+    background-color: var(--accent-soft);
+    border: 1px solid rgba(255, 122, 61, 0.25);
+    border-radius: 14px;
+    padding: 0.4rem 1rem;
+}
+
+.lightbox-info li {
+    color: var(--white);
+    font-size: 0.9rem;
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--line-soft);
+}
+
+.lightbox-info li:first-child {
+    border-top: none;
+}
+
+@keyframes lb-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes lb-pop {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: none; }
 }
 
 /* Contact Section */
@@ -922,6 +991,14 @@ html[data-theme="light"] {
     background-color: #ffffff;
 }
 
+[data-theme="light"] .project-thumb {
+    background-color: #eeedea;
+}
+
+[data-theme="light"] .lightbox {
+    background-color: rgba(20, 20, 22, 0.55);
+}
+
 [data-theme="light"] .form-status.error {
     color: #c92a2a;
 }
@@ -930,7 +1007,14 @@ html[data-theme="light"] {
     color: #2b8a3e;
 }
 
-/* Mobile Responsiveness */
+/* Responsive: tablet */
+@media (max-width: 960px) {
+    .projects-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Responsive: mobile */
 @media (max-width: 768px) {
     .hero-content h1 {
         font-size: 2.6rem;
@@ -994,22 +1078,17 @@ html[data-theme="light"] {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .nav-links.open {
-        animation: none;
-    }
-
-    .preview-panel,
-    .menu-btn .bar,
-    .about-photo img {
-        transition: none;
-    }
-}
-
-/* Phones: services become one column */
 @media (max-width: 600px) {
     .services-grid {
         grid-template-columns: 1fr;
+    }
+
+    .projects-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lightbox {
+        padding: 0.75rem;
     }
 }
 
@@ -1020,5 +1099,38 @@ html[data-theme="light"] {
 
     .about-photos {
         gap: 0.5rem;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .js-reveal .reveal,
+    .js-reveal .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .service-card:hover,
+    .project-card:hover,
+    .fact:hover {
+        transform: none;
+    }
+
+    .nav-links.open {
+        animation: none;
+    }
+
+    .menu-btn .bar,
+    .about-photo img,
+    .project-thumb img,
+    .view-full,
+    .lightbox-close {
+        transition: none;
+    }
+
+    .lightbox,
+    .lightbox-dialog {
+        animation: none;
     }
 }

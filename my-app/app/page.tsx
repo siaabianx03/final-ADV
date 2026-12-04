@@ -17,6 +17,7 @@ type ProjectImage = {
 
 type Project = {
   title: string;
+  kind: string;
   description: string;
   features: string[];
   tags: string[];
@@ -84,6 +85,7 @@ const languages = ["English", "Filipino"];
 const projects: Project[] = [
   {
     title: "GrandRise Estates",
+    kind: "Website",
     description:
       "A real estate website that showcases houses, properties, company information, and contact details.",
     features: [
@@ -104,6 +106,7 @@ const projects: Project[] = [
   },
   {
     title: "Music Organizer",
+    kind: "Desktop App",
     description:
       "A Java desktop application that allows users to manage their music collection and organize songs into playlists.",
     features: [
@@ -124,6 +127,7 @@ const projects: Project[] = [
   },
   {
     title: "Figma Design",
+    kind: "UI Design",
     description:
       "A Figma UI design for an online fashion store with a modern layout, product pages, shopping cart, checkout, and stylish visuals.",
     features: [
@@ -154,7 +158,7 @@ export default function Home() {
   const [msgLength, setMsgLength] = useState(0);
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [openProject, setOpenProject] = useState<string | null>(null);
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
 
   // Theme
   useEffect(() => {
@@ -194,14 +198,25 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
-  // Close the mobile menu with the Escape key
+  // Escape key closes the mobile menu and the project lightbox
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setActiveProject(null);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // Lock page scroll while the lightbox is open
+  useEffect(() => {
+    document.body.style.overflow = activeProject ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [activeProject]);
 
   const toggleTheme = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -480,75 +495,43 @@ export default function Home() {
       <section id="projects" className="projects-section">
         <h2 className="reveal">My Projects</h2>
         <p className="subtitle reveal">
-          Here are {projects.length} of my recent works - open a preview or
-          visit them online
+          Here are {projects.length} of my recent works - tap a picture to view
+          it in full
         </p>
 
         <div className="projects-grid">
-          {projects.map((project) => {
-            const isOpen = openProject === project.title;
-            const panelId = `preview-${project.title.replace(/\s+/g, "-")}`;
+          {projects.map((project, i) => {
+            const cover = project.images?.[0];
             return (
-              <div
-                className={`project-card card reveal${isOpen ? " is-open" : ""}`}
-                key={project.title}
-              >
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <div className="tags">
-                  {project.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
+              <article className="project-card card reveal" key={project.title}>
+                <div className="project-thumb">
+                  {cover && (
+                    <img src={cover.src} alt={cover.alt} loading="lazy" />
+                  )}
+                  <button
+                    type="button"
+                    className="view-full"
+                    onClick={() => setActiveProject(project)}
+                    aria-label={`View ${project.title} in full`}
+                  >
+                    View full
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  className="preview-btn"
-                  onClick={() => setOpenProject(isOpen ? null : project.title)}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                >
-                  {isOpen ? "Hide preview" : "Quick preview"}
-                </button>
-
-                <div
-                  id={panelId}
-                  className={`preview-panel${isOpen ? " open" : ""}`}
-                >
-                  <div className="preview-inner">
-                    <p className="label">What it does</p>
-                    <ul>
-                      {project.features.map((feature) => (
-                        <li key={feature}>{feature}</li>
-                      ))}
-                    </ul>
-
-                    {project.images && (
-                      <div className="project-gallery">
-                        {project.images.map((img) => (
-                          <figure key={img.src}>
-                            <img src={img.src} alt={img.alt} loading="lazy" />
-                            <figcaption>{img.caption}</figcaption>
-                          </figure>
-                        ))}
-                      </div>
-                    )}
-
-                    {project.note && (
-                      <p className="project-note">{project.note}</p>
-                    )}
+                <div className="project-body">
+                  <p className="project-kicker">
+                    PROJECT {String(i + 1).padStart(2, "0")} ·{" "}
+                    {project.kind.toUpperCase()}
+                  </p>
+                  <h3>{project.title}</h3>
+                  <p className="project-desc">{project.description}</p>
+                  <div className="tags">
+                    {project.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
                   </div>
                 </div>
-
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="project-link"
-                >
-                  {project.linkLabel ?? "View on GitHub"} &rarr;
-                </a>
-              </div>
+              </article>
             );
           })}
         </div>
@@ -624,6 +607,61 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Project lightbox */}
+      {activeProject && (
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeProject.title}
+          onClick={() => setActiveProject(null)}
+        >
+          <div
+            className="lightbox-dialog"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setActiveProject(null)}
+              aria-label="Close preview"
+              autoFocus
+            >
+              &times;
+            </button>
+
+            <div className="lightbox-media">
+              {activeProject.images?.map((img) => (
+                <figure key={img.src}>
+                  <img src={img.src} alt={img.alt} />
+                  <figcaption>{img.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+
+            <div className="lightbox-info">
+              <h3>{activeProject.title}</h3>
+              <ul>
+                {activeProject.features.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              {activeProject.note && (
+                <p className="project-note">{activeProject.note}</p>
+              )}
+              <a
+                href={activeProject.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="project-link"
+              >
+                {activeProject.linkLabel ?? "View on GitHub"} &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
