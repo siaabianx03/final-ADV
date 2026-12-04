@@ -40,25 +40,24 @@ const softSkills = [
 
 const languages = ["English", "Filipino"];
 
-// Replace each url with the real repo link and write a real description
 const projects = [
   {
-    title: "Project One",
-    description: "A short description of what this project does.",
-    tags: ["HTML", "CSS"],
-    url: GITHUB_URL,
+    title: "Record Card System",
+    description: "It allows the user to add students names and grades, display all recorded student grades, calculate the overall class average, and exit the program.",
+    tags: ["C++"],
+    url: "https://github.com/siaabianx03/Final-Project-C-.git",
   },
   {
-    title: "Project Two",
-    description: "A short description of what this project does.",
-    tags: ["HTML", "JavaScript"],
-    url: GITHUB_URL,
+    title: "GrandRise Estates",
+    description: "A real estate website that showcases houses, properties, company information, and contact details.",
+    tags: ["HTML", "JavaScript", "CSS"],
+    url: "https://github.com/siaabianx03/Business-Website.git",
   },
   {
-    title: "Project Three",
-    description: "A short description of what this project does.",
-    tags: ["HTML", "CSS", "JavaScript"],
-    url: GITHUB_URL,
+    title: "Music Organizer",
+    description: "A Java desktop application that allows users to manage their music collection and organize songs into playlists.",
+    tags: ["Java"],
+    url: "https://github.com/siaabianx03/GUI-Final-Licayan.git",
   },
 ];
 
@@ -71,7 +70,7 @@ export default function Home() {
   const [msgLength, setMsgLength] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  // Load saved theme (or the device preference) on first load
+  //theme
   useEffect(() => {
     const saved = localStorage.getItem("theme") as Theme | null;
     const initial: Theme =
@@ -198,7 +197,6 @@ export default function Home() {
         <div className="hero-image">
           <span className="badge">Open to internships</span>
           <div className="circle-frame">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/sbl.jpg" alt="Sophia Bianca Licayan" />
           </div>
         </div>
@@ -211,7 +209,6 @@ export default function Home() {
           <div className="about-photos">
             {aboutPhotos.map((photo) => (
               <div className="about-photo" key={photo.src}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo.src} alt={photo.alt} />
               </div>
             ))}
@@ -265,7 +262,6 @@ export default function Home() {
               <div className="resume-item">
                 <h4>BS in Information Technology</h4>
                 <p>Holy Cross of Davao College</p>
-                {/* TODO: put your real start year, e.g. "2022 - Present" */}
                 <p className="meta">2025 - Present</p>
                 <ul>
                   <li>
@@ -285,7 +281,6 @@ export default function Home() {
               <div className="resume-item">
                 <h4>Personal &amp; Academic Web Projects</h4>
                 <p>Self-directed | Student</p>
-                {/* TODO: put your real year */}
                 <p className="meta">2025 - Present</p>
                 <ul>
                   <li>
@@ -316,7 +311,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Put your resume PDF in /public and name it resume.pdf */}
           <div className="resume-download">
             <a href="/resume.pdf" className="btn primary-btn" download>
               Download Resume (PDF)
