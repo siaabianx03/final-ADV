@@ -9,9 +9,27 @@ const MAX_MESSAGE = 500;
 
 type Theme = "dark" | "light";
 
+type ProjectImage = {
+  src: string;
+  alt: string;
+  caption: string;
+};
+
+type Project = {
+  title: string;
+  description: string;
+  features: string[];
+  tags: string[];
+  url: string;
+  linkLabel?: string;
+  images?: ProjectImage[];
+  note?: string;
+};
+
 const navLinks = [
   { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
+  { href: "#services", label: "Services" },
   { href: "#resume", label: "Resume" },
   { href: "#projects", label: "Projects" },
   { href: "#contact", label: "Contact" },
@@ -30,6 +48,29 @@ const facts = [
   { title: "Status", text: "Open to internships" },
 ];
 
+const services = [
+  {
+    title: "UI & Web Design",
+    description:
+      "Layouts and interfaces that are easy to read and easy to use.",
+  },
+  {
+    title: "Figma Design",
+    description:
+      "Mockups and prototypes in Figma, planned before any code is written.",
+  },
+  {
+    title: "Website Updates & Fixes",
+    description:
+      "Layout bugs, content changes, and small improvements to existing sites.",
+  },
+  {
+    title: "GitHub Project Setup",
+    description:
+      "Organizing code, writing clear READMEs, and basic version control.",
+  },
+];
+
 const softSkills = [
   "Quick learner",
   "Problem solving",
@@ -40,24 +81,67 @@ const softSkills = [
 
 const languages = ["English", "Filipino"];
 
-const projects = [
-  {
-    title: "Record Card System",
-    description: "It allows the user to add students names and grades, display all recorded student grades, calculate the overall class average, and exit the program.",
-    tags: ["C++"],
-    url: "https://github.com/siaabianx03/Final-Project-C-.git",
-  },
+const projects: Project[] = [
   {
     title: "GrandRise Estates",
-    description: "A real estate website that showcases houses, properties, company information, and contact details.",
+    description:
+      "A real estate website that showcases houses, properties, company information, and contact details.",
+    features: [
+      "Showcase of houses and properties",
+      "Company information section",
+      "Contact details for inquiries",
+    ],
     tags: ["HTML", "JavaScript", "CSS"],
     url: "https://github.com/siaabianx03/Business-Website.git",
+    images: [
+      {
+        src: "/grandrise-1.jpg",
+        alt: "GrandRise Estates home page",
+        caption: "Home page: featured houses and properties up front.",
+      },
+    ],
+    note: "Built with plain HTML, CSS, and JavaScript.",
   },
   {
     title: "Music Organizer",
-    description: "A Java desktop application that allows users to manage their music collection and organize songs into playlists.",
+    description:
+      "A Java desktop application that allows users to manage their music collection and organize songs into playlists.",
+    features: [
+      "Manage a music collection",
+      "Organize songs into playlists",
+      "Desktop interface built with Java",
+    ],
     tags: ["Java"],
     url: "https://github.com/siaabianx03/GUI-Final-Licayan.git",
+    images: [
+      {
+        src: "/music-1.jpg",
+        alt: "Music Organizer main window",
+        caption: "Main window: the full music collection in one list.",
+      },
+    ],
+    note: "My Java GUI final project.",
+  },
+  {
+    title: "Figma Design",
+    description:
+      "A Figma UI design for an online fashion store with a modern layout, product pages, shopping cart, checkout, and stylish visuals.",
+    features: [
+      "Designed in Figma",
+      "Product and shopping screens",
+      "Clean, consistent visual style",
+    ],
+    tags: ["Figma", "UI Design"],
+    url: "https://www.figma.com/design/ovXIV9zCebyYMyzvW32CU2/Shein?node-id=0-1&t=H5dKAkjgOkqQgQPV-1",
+    linkLabel: "View on Figma",
+    images: [
+      {
+        src: "/shein-1.jpg",
+        alt: "Shein home screen design",
+        caption: "Home screen: I kept the layout simple so products stand out.",
+      },
+    ],
+    note: "My first full store design in Figma. I learned a lot about spacing and consistency.",
   },
 ];
 
@@ -69,8 +153,10 @@ export default function Home() {
   } | null>(null);
   const [msgLength, setMsgLength] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [openProject, setOpenProject] = useState<string | null>(null);
 
-  //theme
+  // Theme
   useEffect(() => {
     const saved = localStorage.getItem("theme") as Theme | null;
     const initial: Theme =
@@ -80,6 +166,41 @@ export default function Home() {
         : "dark");
     setTheme(initial);
     document.documentElement.dataset.theme = initial;
+  }, []);
+
+  // Scroll reveal: adds "is-visible" to .reveal elements as they enter the screen
+  useEffect(() => {
+    const items = document.querySelectorAll<HTMLElement>(".reveal");
+
+    if (!("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    document.documentElement.classList.add("js-reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    items.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, []);
+
+  // Close the mobile menu with the Escape key
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const toggleTheme = () => {
@@ -150,25 +271,43 @@ export default function Home() {
     <>
       {/* Navigation Bar */}
       <nav className="navbar">
-        <a href="#home" className="logo">
+        <a href="#home" className="logo" onClick={() => setMenuOpen(false)}>
           <strong>Sophia</strong>
           <span>Web Developer</span>
         </a>
-        <ul className="nav-links">
+
+        <ul id="nav-menu" className={`nav-links${menuOpen ? " open" : ""}`}>
           {navLinks.map((link) => (
             <li key={link.href}>
-              <a href={link.href}>{link.label}</a>
+              <a href={link.href} onClick={() => setMenuOpen(false)}>
+                {link.label}
+              </a>
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
-          {theme === "dark" ? "☀ Light" : "🌙 Dark"}
-        </button>
+
+        <div className="nav-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? "☀ Light" : "🌙 Dark"}
+          </button>
+          <button
+            type="button"
+            className={`menu-btn${menuOpen ? " open" : ""}`}
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="nav-menu"
+          >
+            <span className="bar" />
+            <span className="bar" />
+            <span className="bar" />
+          </button>
+        </div>
       </nav>
 
       {/* Hero Section */}
@@ -179,8 +318,8 @@ export default function Home() {
           <h2>Web Developer &amp; Designer</h2>
           <p className="intro">
             I build simple, clean websites with <code>HTML</code>,{" "}
-            <code>CSS</code> and <code>JavaScript</code>. Passionate about
-            learning and creating.
+            <code>CSS</code>, <code>JavaScript</code> and <code>Figma</code>.
+            Passionate about learning and creating.
           </p>
           <div className="hero-buttons">
             <a href="#projects" className="btn secondary-btn">
@@ -204,9 +343,9 @@ export default function Home() {
 
       {/* About Section */}
       <section id="about" className="about-section">
-        <h2>About Me</h2>
+        <h2 className="reveal">About Me</h2>
         <div className="about-content">
-          <div className="about-photos">
+          <div className="about-photos reveal">
             {aboutPhotos.map((photo) => (
               <div className="about-photo" key={photo.src}>
                 <img src={photo.src} alt={photo.alt} />
@@ -214,13 +353,13 @@ export default function Home() {
             ))}
           </div>
 
-          <p>
+          <p className="reveal">
             Hi! I&apos;m Sophia Bianca Licayan, a student and aspiring BSIT
             graduate at Holy Cross of Davao College. I love gaming and learning
-            new technologies. I work with HTML, CSS, and JavaScript, and I&apos;m
-            currently exploring more about web development and design.
+            new technologies. I work with HTML, CSS, JavaScript, and Figma, and
+            I&apos;m currently exploring more about web development and design.
           </p>
-          <p>
+          <p className="reveal">
             My goal is to build projects that are simple, user-friendly, and
             helpful. I believe in learning by doing and continuously improving
             my skills.
@@ -228,7 +367,7 @@ export default function Home() {
 
           <div className="about-facts">
             {facts.map((fact) => (
-              <div className="fact" key={fact.title}>
+              <div className="fact resume-box card reveal" key={fact.title}>
                 <h4>{fact.title}</h4>
                 <p>{fact.text}</p>
               </div>
@@ -237,27 +376,44 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Services Section */}
+      <section id="services" className="services-section">
+        <h2 className="reveal">Services</h2>
+        <p className="subtitle reveal">
+          Ways I can help with your next website or project
+        </p>
+
+        <div className="services-grid">
+          {services.map((service) => (
+            <div className="service-card card reveal" key={service.title}>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Resume Section */}
       <section id="resume" className="resume-section">
-        <h2>My Resume</h2>
-        <p className="subtitle">
+        <h2 className="reveal">My Resume</h2>
+        <p className="subtitle reveal">
           A quick look at my education, skills, and experience
         </p>
 
         <div className="resume-content">
-          <div className="resume-box resume-summary">
+          <div className="resume-box resume-summary reveal">
             <h3>Profile Summary</h3>
             <p>
               Motivated BSIT student with hands-on practice in front-end web
-              development. Comfortable building responsive pages with HTML, CSS,
-              and JavaScript, and eager to grow into full web applications. A
-              fast learner who enjoys turning ideas into clean, usable
-              interfaces.
+              development and UI design. Comfortable building responsive pages
+              with HTML, CSS, and JavaScript, and designing interfaces in Figma.
+              Eager to grow into full web applications. A fast learner who
+              enjoys turning ideas into clean, usable interfaces.
             </p>
           </div>
 
           <div className="resume-columns">
-            <div className="resume-box">
+            <div className="resume-box reveal">
               <h3>Education</h3>
               <div className="resume-item">
                 <h4>BS in Information Technology</h4>
@@ -276,7 +432,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="resume-box">
+            <div className="resume-box reveal">
               <h3>Experience</h3>
               <div className="resume-item">
                 <h4>Personal &amp; Academic Web Projects</h4>
@@ -287,6 +443,7 @@ export default function Home() {
                     Designed and coded responsive websites with HTML, CSS, and
                     JavaScript
                   </li>
+                  <li>Created UI mockups and designs in Figma</li>
                   <li>Published code on GitHub and practiced version control</li>
                   <li>Built this portfolio from scratch</li>
                 </ul>
@@ -294,7 +451,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="resume-box resume-summary">
+          <div className="resume-box resume-summary reveal">
             <h3>Soft Skills &amp; Languages</h3>
             <p className="label">Soft Skills</p>
             <div className="tags">
@@ -311,7 +468,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="resume-download">
+          <div className="resume-download reveal">
             <a href="/resume.pdf" className="btn primary-btn" download>
               Download Resume (PDF)
             </a>
@@ -321,38 +478,86 @@ export default function Home() {
 
       {/* Projects Section */}
       <section id="projects" className="projects-section">
-        <h2>My Projects</h2>
-        <p className="subtitle">
-          Here are 3 of my recent works - click to visit them on GitHub
+        <h2 className="reveal">My Projects</h2>
+        <p className="subtitle reveal">
+          Here are {projects.length} of my recent works - open a preview or
+          visit them online
         </p>
 
         <div className="projects-grid">
-          {projects.map((project) => (
-            <div className="project-card" key={project.title}>
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-              <div className="tags">
-                {project.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="project-link"
+          {projects.map((project) => {
+            const isOpen = openProject === project.title;
+            const panelId = `preview-${project.title.replace(/\s+/g, "-")}`;
+            return (
+              <div
+                className={`project-card card reveal${isOpen ? " is-open" : ""}`}
+                key={project.title}
               >
-                View on GitHub &rarr;
-              </a>
-            </div>
-          ))}
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+                <div className="tags">
+                  {project.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="preview-btn"
+                  onClick={() => setOpenProject(isOpen ? null : project.title)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                >
+                  {isOpen ? "Hide preview" : "Quick preview"}
+                </button>
+
+                <div
+                  id={panelId}
+                  className={`preview-panel${isOpen ? " open" : ""}`}
+                >
+                  <div className="preview-inner">
+                    <p className="label">What it does</p>
+                    <ul>
+                      {project.features.map((feature) => (
+                        <li key={feature}>{feature}</li>
+                      ))}
+                    </ul>
+
+                    {project.images && (
+                      <div className="project-gallery">
+                        {project.images.map((img) => (
+                          <figure key={img.src}>
+                            <img src={img.src} alt={img.alt} loading="lazy" />
+                            <figcaption>{img.caption}</figcaption>
+                          </figure>
+                        ))}
+                      </div>
+                    )}
+
+                    {project.note && (
+                      <p className="project-note">{project.note}</p>
+                    )}
+                  </div>
+                </div>
+
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="project-link"
+                >
+                  {project.linkLabel ?? "View on GitHub"} &rarr;
+                </a>
+              </div>
+            );
+          })}
         </div>
       </section>
 
       {/* Contact Section */}
       <section id="contact" className="contact-section">
         <div className="contact-container">
-          <div className="contact-info">
+          <div className="contact-info reveal">
             <h2>Contact Me</h2>
             <p>Phone: 09067709707</p>
             <p>
@@ -370,7 +575,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="contact-form">
+          <div className="contact-form reveal">
             <h2>Get in Touch</h2>
             <form onSubmit={handleSubmit} noValidate>
               <input type="text" name="name" placeholder="Full Name" required />
