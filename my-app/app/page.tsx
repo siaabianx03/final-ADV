@@ -83,6 +83,7 @@ const softSkills = [
 const languages = ["English", "Filipino"];
 
 // Projects: copy one { ... } block to add a new project
+// "url" is where the card opens when clicked (GitHub or Figma)
 const projects: Project[] = [
   {
     title: "GrandRise Estates",
@@ -137,7 +138,7 @@ const projects: Project[] = [
       "Clean, consistent visual style",
     ],
     tags: ["Figma", "UI Design"],
-    url: "https://www.figma.com/design/ovXIV9zCebyYMyzvW32CU2/Shein?node-id=0-1&t=H5dKAkjgOkqQgQPV-1",
+    url: "https://www.figma.com/design/ovXIV9zCebyYMyzvW32CU2/Shein?node-id=0-1&t=fKB3fQlYoB3si8dZ-1",
     linkLabel: "View on Figma",
     images: [
       {
@@ -505,8 +506,8 @@ export default function Home() {
       <section id="projects" className="projects-section">
         <h2 className="reveal">My Projects</h2>
         <p className="subtitle reveal">
-          Here are {projects.length} of my recent works - tap a picture to view
-          it in full
+          Here are {projects.length} of my recent works - click a card to open
+          it on GitHub or Figma, or tap &quot;View full&quot; for a preview
         </p>
 
         <div className="projects-grid">
@@ -535,6 +536,17 @@ export default function Home() {
                   </p>
                   <h3>{project.title}</h3>
                   <p className="project-desc">{project.description}</p>
+
+                  {/* Clicking anywhere on the card opens this link (GitHub or Figma) */}
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-link"
+                  >
+                    {project.linkLabel ?? "View on GitHub"} &rarr;
+                  </a>
+
                   <div className="tags">
                     {project.tags.map((tag) => (
                       <span key={tag}>{tag}</span>
