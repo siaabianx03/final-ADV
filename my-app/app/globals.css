@@ -976,3 +976,217 @@ html[data-theme="light"] { /* root element when light mode is on */
     transition: none; /* no transitions */
   }
 }
+
+/* Education timeline */
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+  text-align: left;
+}
+
+/* faint line, plus the orange line that fills on scroll */
+.timeline::before,
+.timeline::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  width: 2px;
+  height: calc(100% - 6px);
+  background: var(--line);
+}
+
+.timeline::after {
+  background: var(--accent);
+  transform: scaleY(var(--progress, 0));
+  transform-origin: top;
+}
+
+.timeline .resume-item {
+  position: relative;
+}
+
+.timeline .resume-item + .resume-item {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 2rem;
+}
+
+/* circle (gray until you scroll to it) */
+.timeline .resume-item::before {
+  content: "";
+  position: absolute;
+  left: -2rem;
+  top: 5px;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 3px solid var(--muted);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+/* Round icon-only theme button */
+.nav-actions .theme-toggle {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+/* GLASS EFFECT: see-through bar and boxes with a blur */
+:root { --glass: rgba(22, 22, 24, 0.35); --glass-nav: rgba(11, 11, 13, 0.4); }
+:root[data-theme="light"] { --glass: rgba(255, 255, 255, 0.4); --glass-nav: rgba(255, 255, 255, 0.45); }
+
+.navbar,
+.card,
+.resume-box,
+.contact-form input,
+.contact-form textarea,
+.nav-actions .theme-toggle,
+.menu-btn,
+.secondary-btn,
+[data-theme="light"] .secondary-btn {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.navbar { background-color: var(--glass-nav); }
+
+/* phone menu stays solid enough to read */
+@media (max-width: 768px) {
+  .nav-links { background-color: var(--nav-bg); }
+}
+
+/* SPARKLE STARS */
+.sparkles {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* behind the content */
+  pointer-events: none;
+}
+
+.sparkles svg {
+  position: absolute;
+  fill: none;
+  stroke: var(--white); /* white in dark mode, black in light mode */
+  stroke-width: 5;
+  stroke-linejoin: round;
+  animation: sparkle 3s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 0.9; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkles svg { animation: none; opacity: 0.6; }
+}
+
+/* GLOW AND MOVEMENT */
+.sparkles svg {
+  filter: drop-shadow(0 0 4px var(--white)) drop-shadow(0 0 10px var(--white));
+  animation: sparkle 3s ease-in-out infinite, float 8s ease-in-out infinite alternate;
+}
+
+/* "translate" moves the star without clashing with the twinkle */
+@keyframes float {
+  from { translate: -12px -18px; rotate: -10deg; }
+  to { translate: 12px 18px; rotate: 10deg; }
+}
+
+/* DOT STARS: two layers drifting upward */
+.dots {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dots::before,
+.dots::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + 300px);
+  background-size: 300px 300px;
+  filter: drop-shadow(0 0 3px var(--white));
+}
+
+.dots::before {
+  background-image:
+    radial-gradient(1px 1px at 59px 274px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 131px 143px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 135px 154px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 42px 235px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 160px 243px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 208px 206px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 65px 139px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 119px 166px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 188px 138px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 189px 269px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 81px 87px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 287px 145px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 89px 10px, var(--white) 50%, transparent),
+    radial-gradient(1px 1px at 40px 67px, var(--white) 50%, transparent);
+  opacity: 0.6;
+  animation: drift 30s linear infinite;
+}
+
+.dots::after {
+  background-image:
+    radial-gradient(2px 2px at 121px 194px, var(--white) 50%, transparent),
+    radial-gradient(2px 2px at 197px 69px, var(--white) 50%, transparent),
+    radial-gradient(2px 2px at 103px 27px, var(--white) 50%, transparent),
+    radial-gradient(2px 2px at 48px 75px, var(--white) 50%, transparent),
+    radial-gradient(2px 2px at 131px 264px, var(--white) 50%, transparent),
+    radial-gradient(2px 2px at 112px 210px, var(--white) 50%, transparent),
+    radial-gradient(2px 2px at 20px 240px, var(--white) 50%, transparent),
+    radial-gradient(2px 2px at 254px 237px, var(--white) 50%, transparent);
+  opacity: 0.85;
+  animation: drift 18s linear infinite;
+}
+
+@keyframes drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(-300px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sparkles svg,
+  .dots::before,
+  .dots::after { animation: none; }
+}
+
+/* Soft light glow around the profile photo */
+.circle-frame {
+  box-shadow:
+    0 0 20px #ff7a3d,
+    0 0 60px  #e8590c;
+}
+
+[data-theme="light"] .circle-frame {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); /* soft shadow in light mode */
+}
+
+:root { --timeline-orange: #cd5826; --timeline-glow: rgba(248, 122, 20, 0.35); }
+:root[data-theme="light"] { --timeline-orange: #e0611f; --timeline-glow: rgba(224, 97, 31, 0.25); }
+
+.timeline .resume-item::before {
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+
+.timeline .resume-item.passed::before {
+  background: var(--timeline-orange) !important;
+  border-color: var(--timeline-orange) !important;
+  box-shadow: 0 0 0 5px var(--timeline-glow), 0 0 12px var(--timeline-orange) !important;
+}

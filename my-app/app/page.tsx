@@ -151,6 +151,20 @@ const projects: Project[] = [
   },
 ];
 
+// Sparkles: x and y are % of the screen, size is in pixels
+const sparkles = [
+  { x: 12, y: 6, size: 46, delay: 0 },
+  { x: 18, y: 11, size: 24, delay: 1.2 },
+  { x: 82, y: 9, size: 54, delay: 0.6 },
+  { x: 90, y: 17, size: 26, delay: 2 },
+  { x: 7, y: 44, size: 28, delay: 1.6 },
+  { x: 93, y: 48, size: 40, delay: 0.3 },
+  { x: 14, y: 76, size: 48, delay: 2.4 },
+  { x: 86, y: 80, size: 30, delay: 1 },
+  { x: 72, y: 31, size: 20, delay: 1.8 },
+  { x: 30, y: 90, size: 22, delay: 0.8 },
+];
+
 export default function Home() {
   // Values that change while the page is open
   const [theme, setTheme] = useState<Theme>("dark");
@@ -209,6 +223,42 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Timeline: fill the line and light up circles while scrolling (up or down)
+  useEffect(() => {
+    const timeline = document.querySelector<HTMLElement>(".timeline");
+    if (!timeline) return;
+
+    const update = () => {
+      const trigger = window.innerHeight * 0.7; // circles light up above 70% of the screen
+      const rect = timeline.getBoundingClientRect();
+      const progress = Math.min(
+        Math.max((trigger - rect.top) / rect.height, 0),
+        1
+      );
+      timeline.style.setProperty("--progress", String(progress));
+
+      // adds "passed" when the item is above the line, removes it when you scroll back up
+      timeline.querySelectorAll<HTMLElement>(".resume-item").forEach((item) => {
+        item.classList.toggle(
+          "passed",
+          item.getBoundingClientRect().top < trigger
+        );
+      });
+    };
+
+    update();
+    const interval = setInterval(update, 200); // backup check
+    // "capture: true" also catches scrolling inside other containers
+    window.addEventListener("scroll", update, { passive: true, capture: true });
+    window.addEventListener("resize", update);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   // Switch dark/light and remember it
@@ -281,10 +331,32 @@ export default function Home() {
 
   return (
     <>
+      {/* Small dot stars */}
+      <div className="dots" aria-hidden="true" />
+
+      {/* Sparkle stars in the background */}
+      <div className="sparkles" aria-hidden="true">
+        {sparkles.map((s, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 100 100"
+            width={s.size}
+            height={s.size}
+            style={{
+              left: `${s.x}%`,
+              top: `${s.y}%`,
+              animationDelay: `${s.delay}s`,
+            }}
+          >
+            <path d="M50 4 C57 36 64 43 96 50 C64 57 57 64 50 96 C43 64 36 57 4 50 C36 43 43 36 50 4 Z" />
+          </svg>
+        ))}
+      </div>
+
       {/* Navigation bar */}
       <nav className="navbar">
         <a href="#home" className="logo" onClick={() => setMenuOpen(false)}>
-          <strong>Sophia</strong>
+          <strong>Sophia Bianca</strong>
           <span>Web Developer</span>
         </a>
 
@@ -305,7 +377,7 @@ export default function Home() {
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           >
-            {theme === "dark" ? "☀ Light" : "🌙 Dark"}
+            {theme === "dark" ? "☀" : "☾"}
           </button>
           {/* Hamburger button (phones only) */}
           <button
@@ -430,38 +502,40 @@ export default function Home() {
           <div className="resume-columns">
             <div className="resume-box reveal">
               <h3>Education</h3>
-              <div className="resume-item">
-                <h4>BS in Information Technology (BSIT)</h4>
-                <p>Holy Cross of Davao College (HCDC)</p>
-                <p className="meta">2025 - Present | Second Year</p>
-                <ul>
-                  <li>
-                    Coursework in programming, web development, and information
-                    systems
-                  </li>
-                  <li>
-                    Building portfolio projects to practice what I learn in
-                    class
-                  </li>
-                </ul>
-              </div>
+              <div className="timeline">
+                <div className="resume-item">
+                  <h4>BS in Information Technology (BSIT)</h4>
+                  <p>Holy Cross of Davao College (HCDC)</p>
+                  <p className="meta">2025 - Present | Second Year</p>
+                  <ul>
+                    <li>
+                      Coursework in programming, web development, and
+                      information systems
+                    </li>
+                    <li>
+                      Building portfolio projects to practice what I learn in
+                      class
+                    </li>
+                  </ul>
+                </div>
 
-              <div className="resume-item">
-                <h4>Senior High School</h4>
-                <p>Assumption College of Davao</p>
-                <p className="meta">2023 - 2025 | Grades 11 - 12</p>
-              </div>
+                <div className="resume-item">
+                  <h4>Senior High School</h4>
+                  <p>Assumption College of Davao</p>
+                  <p className="meta">2023 - 2025 | Grades 11 - 12</p>
+                </div>
 
-              <div className="resume-item">
-                <h4>Junior High School</h4>
-                <p>Holy Cross of Agdao</p>
-                <p className="meta">2019 - 2023 | Grades 7 - 10</p>
-              </div>
+                <div className="resume-item">
+                  <h4>Junior High School</h4>
+                  <p>Holy Cross of Agdao</p>
+                  <p className="meta">2019 - 2023 | Grades 7 - 10</p>
+                </div>
 
-              <div className="resume-item">
-                <h4>Elementary</h4>
-                <p>Kapitan Tomas Monteverde Elementary School</p>
-                <p className="meta">2013 - 2019 | Grades 1 - 6</p>
+                <div className="resume-item">
+                  <h4>Elementary</h4>
+                  <p>Kapitan Tomas Monteverde Elementary School</p>
+                  <p className="meta">2013 - 2019 | Grades 1 - 6</p>
+                </div>
               </div>
             </div>
 
