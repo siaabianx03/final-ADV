@@ -1052,8 +1052,8 @@ html[data-theme="light"] { /* root element when light mode is on */
 .secondary-btn,
 [data-theme="light"] .secondary-btn {
   background-color: var(--glass);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .navbar { background-color: var(--glass-nav); }
@@ -1063,7 +1063,7 @@ html[data-theme="light"] { /* root element when light mode is on */
   .nav-links { background-color: var(--nav-bg); }
 }
 
-/* SPARKLE STARS */
+/* SPARKLE STARS: every star keeps its glow, but only a few move */
 .sparkles {
   position: fixed;
   inset: 0;
@@ -1074,34 +1074,26 @@ html[data-theme="light"] { /* root element when light mode is on */
 .sparkles svg {
   position: absolute;
   fill: none;
-  stroke: var(--white); /* white in dark mode, black in light mode */
+  stroke: var(--white); /* white in dark mode, dark in light mode */
   stroke-width: 5;
   stroke-linejoin: round;
-  animation: sparkle 3s ease-in-out infinite;
+  opacity: 0.6; /* stars that don't move stay softly lit */
+  filter: drop-shadow(0 0 4px var(--white)) drop-shadow(0 0 10px var(--white)); /* the glow */
 }
 
-@keyframes sparkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.8); }
-  50% { opacity: 0.9; transform: scale(1); }
+/* Only stars with the "moves" class float and twinkle (set in page.tsx) */
+.sparkles svg.moves {
+  will-change: transform, opacity; /* keeps the animation smooth */
+  animation: float 6s ease-in-out infinite alternate;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sparkles svg { animation: none; opacity: 0.6; }
-}
-
-/* GLOW AND MOVEMENT */
-.sparkles svg {
-  filter: drop-shadow(0 0 4px var(--white)) drop-shadow(0 0 10px var(--white));
-  animation: sparkle 3s ease-in-out infinite, float 8s ease-in-out infinite alternate;
-}
-
-/* "translate" moves the star without clashing with the twinkle */
+/* only transform and opacity are animated, so the glow is not redrawn every frame */
 @keyframes float {
-  from { translate: -12px -18px; rotate: -10deg; }
-  to { translate: 12px 18px; rotate: 10deg; }
+  from { transform: translateY(-14px) rotate(-8deg) scale(0.85); opacity: 0.3; }
+  to   { transform: translateY(14px) rotate(8deg) scale(1);      opacity: 0.95; }
 }
 
-/* DOT STARS: two layers drifting upward */
+/* DOT STARS: small dots stay still, the bigger dots drift upward */
 .dots {
   position: fixed;
   inset: 0;
@@ -1119,9 +1111,10 @@ html[data-theme="light"] { /* root element when light mode is on */
   top: 0;
   height: calc(100% + 300px);
   background-size: 300px 300px;
-  filter: drop-shadow(0 0 3px var(--white));
+  filter: drop-shadow(0 0 3px var(--white)); /* the glow */
 }
 
+/* small dots: not moving */
 .dots::before {
   background-image:
     radial-gradient(1px 1px at 59px 274px, var(--white) 50%, transparent),
@@ -1139,9 +1132,9 @@ html[data-theme="light"] { /* root element when light mode is on */
     radial-gradient(1px 1px at 89px 10px, var(--white) 50%, transparent),
     radial-gradient(1px 1px at 40px 67px, var(--white) 50%, transparent);
   opacity: 0.6;
-  animation: drift 30s linear infinite;
 }
 
+/* bigger dots: slowly drifting up */
 .dots::after {
   background-image:
     radial-gradient(2px 2px at 121px 194px, var(--white) 50%, transparent),
@@ -1153,7 +1146,8 @@ html[data-theme="light"] { /* root element when light mode is on */
     radial-gradient(2px 2px at 20px 240px, var(--white) 50%, transparent),
     radial-gradient(2px 2px at 254px 237px, var(--white) 50%, transparent);
   opacity: 0.85;
-  animation: drift 18s linear infinite;
+  will-change: transform; /* keeps the drift smooth */
+  animation: drift 30s linear infinite;
 }
 
 @keyframes drift {
@@ -1162,8 +1156,7 @@ html[data-theme="light"] { /* root element when light mode is on */
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sparkles svg,
-  .dots::before,
+  .sparkles svg.moves,
   .dots::after { animation: none; }
 }
 
@@ -1178,8 +1171,13 @@ html[data-theme="light"] { /* root element when light mode is on */
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); /* soft shadow in light mode */
 }
 
-:root { --timeline-orange: #cd5826; --timeline-glow: rgba(248, 122, 20, 0.35); }
-:root[data-theme="light"] { --timeline-orange: #e0611f; --timeline-glow: rgba(224, 97, 31, 0.25); }
+/* ============================================================
+   TIMELINE CIRCLES: turn orange as you scroll (up or down).
+   Keep this at the VERY END of the file so nothing overrides it.
+   Change --timeline-orange to make the circles lighter or darker.
+   ============================================================ */
+:root { --timeline-orange: #e0561a; --timeline-glow: rgba(224, 86, 26, 0.22); }
+:root[data-theme="light"] { --timeline-orange: #c2410c; --timeline-glow: rgba(194, 65, 12, 0.18); }
 
 .timeline .resume-item::before {
   transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;

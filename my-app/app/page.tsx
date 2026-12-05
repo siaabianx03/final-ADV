@@ -152,14 +152,16 @@ const projects: Project[] = [
 ];
 
 // Sparkles: x and y are % of the screen, size is in pixels
+// moves: true = this star floats and twinkles. Leave it out and the star stays still.
+// Keep only a few stars with moves: true so the page stays smooth.
 const sparkles = [
-  { x: 12, y: 6, size: 46, delay: 0 },
+  { x: 12, y: 6, size: 46, delay: 0, moves: true },
   { x: 18, y: 11, size: 24, delay: 1.2 },
   { x: 82, y: 9, size: 54, delay: 0.6 },
   { x: 90, y: 17, size: 26, delay: 2 },
   { x: 7, y: 44, size: 28, delay: 1.6 },
-  { x: 93, y: 48, size: 40, delay: 0.3 },
-  { x: 14, y: 76, size: 48, delay: 2.4 },
+  { x: 93, y: 48, size: 40, delay: 0.3, moves: true },
+  { x: 14, y: 76, size: 48, delay: 2.4, moves: true },
   { x: 86, y: 80, size: 30, delay: 1 },
   { x: 72, y: 31, size: 20, delay: 1.8 },
   { x: 30, y: 90, size: 22, delay: 0.8 },
@@ -339,6 +341,7 @@ export default function Home() {
         {sparkles.map((s, i) => (
           <svg
             key={i}
+            className={s.moves ? "moves" : undefined}
             viewBox="0 0 100 100"
             width={s.size}
             height={s.size}
